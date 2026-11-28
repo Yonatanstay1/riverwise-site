@@ -90,6 +90,8 @@ idx = mark(idx, '<section class="approach-section', `<div class="section-wrap se
 const grid = idx.indexOf('id="lesson-grid"'); if (grid < 0) throw new Error('lesson grid missing');
 const gridEnd = idx.indexOf('</div>', grid) + 6;
 idx = mark(idx, idx.slice(gridEnd, gridEnd + 40), `<p class="lesson-links">Prefer to read a lesson as a page? ${lessons.map((l, i) => `<a href="lessons/${l.slug}.html">${i + 1}. ${l.title}</a>`).join(' · ')}</p>`, 'lessonlinks');
+idx = idx.replace('Lesson completions and practice results are saved in this browser’s local storage. There are no user accounts, email sign-ups, cookies or analytics.', 'Lesson completions are saved in this browser’s local storage. There are no user accounts, cookies or analytics. Email lesson updates are optional and separate: you never need to sign up to use a lesson, the toolkit or the cheat sheet.');
+idx = idx.replace('Free, no sign-up</div>', 'Free, no sign-up needed</div>');
 fs.writeFileSync(P('index.html'), idx);
 let ab = fs.readFileSync(P('about.html'), 'utf8');
 ab = mark(ab, '</main>', signup('about', { compact: true }), 'signup'); fs.writeFileSync(P('about.html'), ab);
