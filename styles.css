@@ -96,3 +96,73 @@
 .signup-submit{width:100%;justify-content:center;min-height:52px;border:0;cursor:pointer;font-size:16px;margin-top:4px}
 .signup-submit:disabled{opacity:.6;cursor:wait}
 .footer-top p .footer-mail{color:#5d6b58}.footer-mail a{color:var(--green);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+/* ---- phone layout: readable sizes instead of a shrunk desktop (overrides the 560px block above) ---- */
+@media (max-width:560px){
+  body{font-size:16px}
+  .eyebrow,.hero .eyebrow{font-size:11px;letter-spacing:.14em;margin-bottom:16px}
+  .site-header>.button{font-size:13px;min-height:44px;padding:10px 14px;gap:8px}
+  .brand,.brand-mark{font-size:24px}
+  .hero h1{font-size:44px;letter-spacing:-2px}
+  .hero-intro{font-size:16px;line-height:1.65;max-width:none}
+  .hero-actions{flex-direction:column;align-items:stretch;gap:14px}
+  .hero-actions .button{font-size:15px;min-height:52px;justify-content:center}
+  .hero-actions .text-link{font-size:15px;justify-content:center;min-height:44px}
+  .hero-note{font-size:13px;justify-content:center}
+  .art-kicker,.art-caption{display:none}
+  .opponent div{font-size:11px}.opponent small{font-size:10px}
+  .pot-label,.pot-label span{font-size:9px}
+  .insight-float div{font-size:12px}.insight-float small{font-size:11px}
+  .principles{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-top:22px;padding-bottom:22px}
+  .principles div{font-size:15px;display:flex;gap:10px;align-items:baseline}
+  .principles span{font-size:12px;margin:0}
+  .principles>i{display:none}
+  .section-heading h2,.faq-section h2,.approach-copy h2{font-size:36px}
+  .section-aside{font-size:15px;max-width:none}
+  .progress-info,.progress-info>small{font-size:13px}
+  .lesson-grid{grid-template-columns:1fr;gap:14px}
+  .lesson-card{padding:22px 20px;border-radius:10px}
+  .lesson-card-top{margin-bottom:16px}
+  .lesson-number{font-size:12px}
+  .lesson-meta{font-size:11px;letter-spacing:.08em}
+  .lesson-card h3{font-size:23px}
+  .lesson-card p{font-size:15px;line-height:1.6}
+  .lesson-bottom{font-size:14px;margin-top:16px;padding-top:14px}
+  .lesson-links{font-size:15px}
+  .tools-grid article>p{font-size:15px}
+  .tools-grid h3{font-size:26px}
+  .calculator-fields label{font-size:13px}
+  .odds-result p,.odds-tool p,.rank-tool p{font-size:15px}
+  .ranking-list{grid-template-columns:1fr;column-gap:0}
+  .rank-row button{font-size:16px;padding:14px 0;gap:10px}
+  .approach-copy>p{font-size:16px;line-height:1.65}
+  .roadmap{font-size:15px}.roadmap small,.roadmap p{font-size:14px}
+  .approach-caption{font-size:11px}
+  .faqs summary{font-size:16px;padding-top:16px;padding-bottom:16px}
+  .faqs details p{font-size:15px;line-height:1.65}
+  .responsible{flex-direction:column;gap:14px}
+  .responsible h3{font-size:21px}
+  .responsible p{font-size:15px;line-height:1.6}
+  .responsible .text-link{margin-left:0;font-size:15px;min-height:44px}
+  .footer-top p{font-size:14px;margin-left:0}
+  .footer-links{font-size:15px;gap:20px}
+  .footer-links button{font-size:14px}
+  .footer-bottom{font-size:13px}
+  .dialog-copy p,.lesson-takeaway,.quiz-feedback{font-size:16px}
+  .quiz-options button{font-size:15px}
+  .quiz>h4,.dialog-copy h4{font-size:19px}
+  .toast{font-size:14px}
+}
+@media (max-width:560px){
+  .tool-footnote{font-size:15px;line-height:1.6}
+  .odds-tool details summary,.rank-tool details summary{font-size:15px;min-height:44px;display:flex;align-items:center}
+  .odds-tool details p{font-size:15px}
+  .tool-label{font-size:11px}
+  .rank-note{font-size:14px;line-height:1.6}
+  .rank-row button span:first-child{font-size:12px}
+  .roadmap p strong{font-size:16px}.roadmap p small{font-size:15px;line-height:1.55}
+  .approach-copy .text-link,.text-link{font-size:15px}
+  #lesson-progress{font-size:15px}
+  .signup .cheat-links .button,.cheat-actions .button{font-size:15px}
+  .lesson-icon+span,.lesson-card-top span{font-size:12px}
+}
+@media (max-width:560px){#odds-explanation.tool-footnote{font-size:15px!important;line-height:1.6}.odds-tool details summary{gap:10px;justify-content:space-between}}
