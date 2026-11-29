@@ -123,3 +123,4 @@
   .cheat .small-note{break-before:avoid;font-size:11px;margin-top:8px}
   .cheat .small-note a:after{content:" (sopavo.com/responsible-play.html)"}
 }
+.signup-done a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
