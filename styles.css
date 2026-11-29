@@ -194,3 +194,4 @@
   .lesson-icon+span,.lesson-card-top span{font-size:12px}
 }
 @media (max-width:560px){#odds-explanation.tool-footnote{font-size:15px!important;line-height:1.6}.odds-tool details summary{gap:10px;justify-content:space-between}}
+@media (max-width:560px){.lesson-card-top .lesson-icon{font-size:18px}}
