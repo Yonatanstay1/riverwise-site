@@ -193,3 +193,4 @@
   .signup .cheat-links .button,.cheat-actions .button{font-size:15px}
   .lesson-icon+span,.lesson-card-top span{font-size:12px}
 }
+@media (max-width:560px){#odds-explanation.tool-footnote{font-size:15px!important;line-height:1.6}.odds-tool details summary{gap:10px;justify-content:space-between}}
