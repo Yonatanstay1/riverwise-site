@@ -180,3 +180,16 @@
   .quiz>h4,.dialog-copy h4{font-size:19px}
   .toast{font-size:14px}
 }
+@media (max-width:560px){
+  .tool-footnote{font-size:15px;line-height:1.6}
+  .odds-tool details summary,.rank-tool details summary{font-size:15px;min-height:44px;display:flex;align-items:center}
+  .odds-tool details p{font-size:15px}
+  .tool-label{font-size:11px}
+  .rank-note{font-size:14px;line-height:1.6}
+  .rank-row button span:first-child{font-size:12px}
+  .roadmap p strong{font-size:16px}.roadmap p small{font-size:15px;line-height:1.55}
+  .approach-copy .text-link,.text-link{font-size:15px}
+  #lesson-progress{font-size:15px}
+  .signup .cheat-links .button,.cheat-actions .button{font-size:15px}
+  .lesson-icon+span,.lesson-card-top span{font-size:12px}
+}
