@@ -213,7 +213,7 @@
 .pc.red{color:#b3261e}
 .checker{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px;max-width:860px}
 .checker fieldset{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:14px 16px 16px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.checker fieldset.board{grid-column:1/-1;grid-template-columns:repeat(5,1fr)}
+.checker fieldset.checker-board{grid-column:1/-1;grid-template-columns:repeat(5,1fr)}
 .checker legend{font-weight:700;padding:0 6px;font-family:var(--head)}
 .checker-slot{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .checker-slot select{min-height:46px;border:1px solid #bcc7ba;border-radius:8px;background:#fff;padding:0 8px;font-size:17px;font-weight:700;color:var(--ink)}
@@ -228,4 +228,4 @@
 .checker-five .pc{font-size:17px;padding:4px 6px;margin:0 4px 4px 0}
 .checker-reason{font-size:17px;margin-top:14px;color:var(--ink)}
 .checker-msg{font-size:16px;color:var(--muted)}
-@media(max-width:560px){.checker{grid-template-columns:1fr}.checker fieldset.board{grid-template-columns:repeat(3,1fr)}.checker-hands{grid-template-columns:1fr}.checker #deal-random{justify-self:stretch}.page-body .cheat-table{font-size:13px}.page-body .cheat-table th,.page-body .cheat-table td{padding:7px 4px}}
+@media(max-width:560px){.checker{grid-template-columns:1fr}.checker fieldset.checker-board{grid-template-columns:repeat(3,1fr)}.checker-hands{grid-template-columns:1fr}.checker #deal-random{justify-self:stretch}.page-body .cheat-table{font-size:13px}.page-body .cheat-table th,.page-body .cheat-table td{padding:7px 4px}}
