@@ -2,7 +2,8 @@ name: qa
 on:
   workflow_dispatch:
     inputs:
-      site: { description: 'Site URL', default: 'https://sopavo.com/' }
+      site: { description: 'Site URL, or "local" to test this branch on a private server inside the runner', default: 'https://sopavo.com/' }
+      make_pdf: { description: 'Also render sopavo-cheat-sheet.pdf from cheat-sheet.html', default: 'false' }
 jobs:
   qa:
     runs-on: ubuntu-latest
@@ -11,8 +12,18 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm i playwright@1.48.2 && npx playwright install --with-deps chromium
+      - name: Serve this branch locally (nothing is deployed)
+        if: inputs.site == 'local'
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          sleep 2 && curl -sf http://127.0.0.1:8080/ >/dev/null
+      - name: Render cheat sheet PDF
+        if: inputs.make_pdf == 'true'
+        run: node tools/make-pdf.mjs
+        env: { SITE: "${{ inputs.site == 'local' && 'http://127.0.0.1:8080/' || inputs.site }}" }
       - run: node qa/qa.mjs
-        env: { SITE: '${{ inputs.site }}' }
+        if: inputs.make_pdf != 'true'
+        env: { SITE: "${{ inputs.site == 'local' && 'http://127.0.0.1:8080/' || inputs.site }}" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots }

@@ -4,7 +4,7 @@ import fs from 'fs';
 const SITE = (process.env.SITE || 'https://sopavo.com/').replace(/\/?$/, '/');
 const EMAIL = 'yonatanzlit@stayinnovation.com';
 const LESSONS = JSON.parse(fs.readFileSync(new URL('./lessons.json', import.meta.url)));
-const PAGES = ['', 'about.html', 'contact.html', 'privacy.html', 'responsible-play.html', 'cheat-sheet.html', ...LESSONS.map(l => `lessons/${l.slug}.html`)];
+const PAGES = ['', 'about.html', 'contact.html', 'privacy.html', 'responsible-play.html', 'cheat-sheet.html', 'unsubscribe.html', ...LESSONS.map(l => `lessons/${l.slug}.html`)];
 const results = []; const fail = [];
 const check = (name, ok, info = '') => { results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${info ? '  — ' + info : ''}`); if (!ok) fail.push(name); };
 fs.mkdirSync('shots', { recursive: true });
@@ -119,11 +119,43 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
   mode = 'ok'; posted = null; await page.click(`${f} button[type=submit]`);
   await page.waitForSelector('#signup .signup-done');
   check(`[${vp.name}] sign-up: success sends email + 18+ + consent + source`, posted && posted.email === 'qa.test@example.com' && posted.confirmed_18_plus === 'yes' && posted.email_consent === 'yes' && posted.source === 'home', JSON.stringify(posted).slice(0, 200));
+  check(`[${vp.name}] sign-up: consent wording + unsubscribe info + educational list recorded`, posted && posted.list === 'lesson-updates' && /unsubscribe at any time/.test(posted.consent_text || '') && /unsubscribe\.html/.test(posted._autoresponse || '') && !/888|bonus code|casino/i.test(JSON.stringify(posted)), JSON.stringify(posted).slice(0, 300));
   await page.locator('#signup').screenshot({ path: `shots/${vp.name}-signup-done.png` });
-  await page.click('#signup .signup-done a'); await page.waitForURL(/cheat-sheet/);
-  check(`[${vp.name}] sign-up → cheat sheet opens`, (await page.innerText('h1')).includes('cheat sheet'));
-  const rows = await page.$$eval('.cheat-table tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent)));
+  // unsubscribe flow (mocked FormSubmit, test address)
+  await page.click('#signup .signup-done a[href*="unsubscribe"]'); await page.waitForURL(/unsubscribe\.html/);
+  const uf = 'form[data-unsubscribe]', ust = `${uf} .signup-status`; posted = null;
+  await page.fill(`${uf} input[name=email]`, 'nope'); await page.click(`${uf} button[type=submit]`);
+  check(`[${vp.name}] unsubscribe: bad email rejected`, /valid email/.test(await page.innerText(ust)) && posted === null);
+  await page.fill(`${uf} input[name=email]`, 'qa.test@example.com'); await page.click(`${uf} button[type=submit]`);
+  await page.waitForSelector(`${uf}.done .signup-done`);
+  check(`[${vp.name}] unsubscribe: request sent with test address`, posted && posted.request === 'unsubscribe' && posted.email === 'qa.test@example.com' && /UNSUBSCRIBE/.test(posted._subject), JSON.stringify(posted).slice(0, 200));
+  check(`[${vp.name}] unsubscribe: confirmation shown`, /within two working days/.test(await page.innerText(uf)));
+  await page.screenshot({ path: `shots/${vp.name}-unsubscribe-done.png`, fullPage: true });
+  await ctx.unroute('https://formsubmit.co/**');
+  // cheat sheet without sign-up: fresh logged-out context, count any form-service calls
+  const ctx2 = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile, acceptDownloads: true });
+  const p2 = await ctx2.newPage(); let formCalls = 0;
+  p2.on('request', r => { if (/formsubmit\.co/.test(r.url())) formCalls++; });
+  for (const from of ['', 'about.html', `lessons/${LESSONS[3].slug}.html`]) {
+    await p2.goto(SITE + from, { waitUntil: 'networkidle' });
+    const forms = await p2.$$eval('form[data-signup]', fs => fs.map(f => [f.adult.checked, f.consent.checked, f.adult.required, f.consent.required]));
+    check(`[${vp.name}] ${from || 'home'}: 18+ and consent boxes start unchecked`, forms.length === 1 && forms.every(a => a.every(v => v === false)), JSON.stringify(forms));
+    const [dl] = await Promise.all([p2.waitForEvent('download'), p2.click('.signup .cheat-links a[download]')]);
+    const file = `shots/${vp.name}-dl-${from ? from.replace(/\W+/g, '-') : 'home'}.pdf`; await dl.saveAs(file);
+    const buf = fs.readFileSync(file);
+    check(`[${vp.name}] ${from || 'home'}: Download PDF works with no email`, dl.suggestedFilename() === 'sopavo-cheat-sheet.pdf' && buf.slice(0, 5).toString() === '%PDF-' && buf.length > 20000, `${dl.suggestedFilename()} ${buf.length}B`);
+  }
+  await p2.goto(SITE, { waitUntil: 'networkidle' });
+  await p2.locator('#signup').screenshot({ path: `shots/${vp.name}-cheat-and-updates.png` });
+  await p2.click('#signup .cheat-links a[href$="cheat-sheet.html"]'); await p2.waitForURL(/cheat-sheet/);
+  check(`[${vp.name}] Open the cheat sheet works with no email`, (await p2.innerText('h1')).includes('cheat sheet') && (await p2.$('input[type=email]')) === null);
+  const rows = await p2.$$eval('.cheat-table tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent)));
   check(`[${vp.name}] cheat sheet pot odds match calculator formula`, rows.length === 6 && rows.every(([p, c, n]) => Math.abs(parseFloat(n) - (+c / (+p + 2 * +c) * 100)) < 0.06), JSON.stringify(rows));
+  const [dl2] = await Promise.all([p2.waitForEvent('download'), p2.click('.cheat-actions a[download]')]);
+  check(`[${vp.name}] cheat sheet page: Download PDF works`, dl2.suggestedFilename() === 'sopavo-cheat-sheet.pdf');
+  await p2.screenshot({ path: `shots/${vp.name}-cheat-sheet-open.png` });
+  check(`[${vp.name}] opening/downloading cheat sheet sends nothing to the form service`, formCalls === 0, String(formCalls));
+  await ctx2.close();
   await page.goto(SITE + `lessons/${LESSONS[0].slug}.html`);
   check(`[${vp.name}] lesson page has sign-up form`, (await page.$('form[data-signup="lesson-1"]')) !== null);
   const og = await page.request.get(SITE + 'og.png');
