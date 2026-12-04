@@ -195,3 +195,38 @@
 }
 @media (max-width:560px){#odds-explanation.tool-footnote{font-size:15px!important;line-height:1.6}.odds-tool details summary{gap:10px;justify-content:space-between}}
 @media (max-width:560px){.lesson-card-top .lesson-icon{font-size:18px}}
+/* guides + hand checker */
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:22px}
+.guide-card{display:flex;flex-direction:column;gap:8px;min-height:44px;padding:20px 20px 22px;border:1px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);text-decoration:none}
+.guide-card:hover{border-color:#9fb38f}
+.guide-card strong{font-family:var(--head);font-size:18px;line-height:1.3;letter-spacing:-.02em}
+.guide-card span:last-child:not(.guide-cluster){color:var(--muted);font-size:15px;line-height:1.5}
+.guide-cluster{font-size:12px;letter-spacing:.12em;color:#2f6a43;font-weight:700}
+.guide-card.tool{background:var(--green);border-color:var(--green);color:#fffef8}
+.guide-card.tool .guide-cluster{color:var(--lime)}.guide-card.tool span:last-child:not(.guide-cluster){color:#d9e2d6}
+.guides-strip h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.03em;margin:6px 0 0}
+.guide-page .guide-answer{margin:10px 0 8px}
+.guide-more{list-style:none;padding:0!important}.guide-more li{margin:6px 0}
+.page-body .cheat-table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+.page-body .cheat-table th,.page-body .cheat-table td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+.pc{display:inline-block;min-width:2.3em;padding:1px 6px;margin:0 2px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-weight:700;text-align:center;white-space:nowrap}
+.pc.red{color:#b3261e}
+.checker{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px;max-width:860px}
+.checker fieldset{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:14px 16px 16px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checker fieldset.checker-board{grid-column:1/-1;grid-template-columns:repeat(5,1fr)}
+.checker legend{font-weight:700;padding:0 6px;font-family:var(--head)}
+.checker-slot{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.checker-slot select{min-height:46px;border:1px solid #bcc7ba;border-radius:8px;background:#fff;padding:0 8px;font-size:17px;font-weight:700;color:var(--ink)}
+.checker-slot select.dup{border-color:#b3261e;box-shadow:0 0 0 2px #f5c6c2}
+.checker #deal-random{grid-column:1/-1;justify-self:start;min-height:46px;cursor:pointer;background:transparent;border:1px solid #bcc7ba}
+.checker-out{max-width:860px;margin:22px 0 10px}
+.checker-hands{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.checker-hand{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--white)}
+.checker-hand.win{border:2px solid #2f6a43;background:#f1f8e3}
+.checker-who{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.checker-who strong{color:#2f6a43}
+.checker-name{font-family:var(--head);font-size:20px;font-weight:700;margin:4px 0 10px}
+.checker-five .pc{font-size:17px;padding:4px 6px;margin:0 4px 4px 0}
+.checker-reason{font-size:17px;margin-top:14px;color:var(--ink)}
+.checker-msg{font-size:16px;color:var(--muted)}
+@media(max-width:560px){.checker{grid-template-columns:1fr}.checker fieldset.checker-board{grid-template-columns:repeat(3,1fr)}.checker-hands{grid-template-columns:1fr}.checker #deal-random{justify-self:stretch}.page-body .cheat-table{font-size:13px}.page-body .cheat-table th,.page-body .cheat-table td{padding:7px 4px}}
+.checker fieldset{min-width:0}.checker-slot{min-width:0}.checker-slot select{width:100%;min-width:0}.checker #deal-random{max-width:100%}
