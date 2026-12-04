@@ -84,3 +84,6 @@ $$('#mobile-nav a').forEach(link=>link.addEventListener('click',()=>{$('#mobile-
 $('#copyright-year').textContent=new Date().getFullYear();
 saved.lessons = [...new Set(saved.lessons.filter(index => Number.isInteger(index) && index >= 0 && index < lessons.length))];
 if($('#lesson-grid')){renderLessons();updateOdds();}
+
+// Cookie-free visit counting (Cloudflare Web Analytics), only on the live domain. See privacy.html#visit-counts
+if(location.hostname==='sopavo.com'){const b=document.createElement('script');b.defer=true;b.src='https://static.cloudflareinsights.com/beacon.min.js';b.dataset.cfBeacon='{"token": "7d4bb2bc2f6242ca89e4f49230de4bde"}';document.head.appendChild(b);}
