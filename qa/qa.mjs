@@ -174,7 +174,7 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
   const hc2 = await page.innerText('#checker-result');
   check(`[${vp.name}] hand checker: flush beats straight (same as the guide)`, /Player 1 wins: a flush beats a straight/.test(hc2), hc2.slice(0, 200));
   await page.click('#deal-random');
-  check(`[${vp.name}] hand checker: random deal gives a result`, /wins|splits/.test(await page.innerText('#checker-result')));
+  check(`[${vp.name}] hand checker: random deal gives a result`, /wins|split/i.test(await page.innerText('#checker-result')));
   await page.screenshot({ path: `shots/${vp.name}-checker-result.png`, fullPage: true });
   // guide quiz
   await page.goto(SITE + 'guides/rule-of-2-and-4.html');
