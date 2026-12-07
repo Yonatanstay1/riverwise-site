@@ -11,6 +11,8 @@ fs.mkdirSync('shots', { recursive: true });
 const browser = await chromium.launch();
 for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { name: 'desktop', width: 1366, height: 900, mobile: false }]) {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile });
+  // QA visits must not count as real visits (and the beacon can keep the page from going idle).
+  await ctx.route("https://static.cloudflareinsights.com/**", r => r.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
   const page = await ctx.newPage(); const errors = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', e => errors.push(String(e)));
@@ -134,6 +136,7 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
   await ctx.unroute('https://formsubmit.co/**');
   // cheat sheet without sign-up: fresh logged-out context, count any form-service calls
   const ctx2 = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile, acceptDownloads: true });
+  await ctx2.route("https://static.cloudflareinsights.com/**", r => r.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
   const p2 = await ctx2.newPage(); let formCalls = 0;
   p2.on('request', r => { if (/formsubmit\.co/.test(r.url())) formCalls++; });
   for (const from of ['', 'about.html', `lessons/${LESSONS[3].slug}.html`]) {
