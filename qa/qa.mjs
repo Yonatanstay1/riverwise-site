@@ -4,7 +4,7 @@ import fs from 'fs';
 const SITE = (process.env.SITE || 'https://sopavo.com/').replace(/\/?$/, '/');
 const EMAIL = 'yonatanzlit@stayinnovation.com';
 const LESSONS = JSON.parse(fs.readFileSync(new URL('./lessons.json', import.meta.url)));
-const PAGES = ['', 'about.html', 'contact.html', 'privacy.html', 'responsible-play.html', 'cheat-sheet.html', 'unsubscribe.html', ...LESSONS.map(l => `lessons/${l.slug}.html`)];
+const PAGES = ['', 'about.html', 'contact.html', 'privacy.html', 'responsible-play.html', 'cheat-sheet.html', 'unsubscribe.html', ...LESSONS.map(l => `lessons/${l.slug}.html`), ...JSON.parse(fs.readFileSync(new URL('./guides.json', import.meta.url)))];
 const results = []; const fail = [];
 const check = (name, ok, info = '') => { results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${info ? '  — ' + info : ''}`); if (!ok) fail.push(name); };
 fs.mkdirSync('shots', { recursive: true });
@@ -26,7 +26,7 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     check(`[${vp.name}] ${p || 'home'} title, description, canonical, one h1`, seo.t.length > 10 && seo.d.length > 50 && seo.c.startsWith('https://sopavo.com/') && seo.h1 === 1, JSON.stringify(seo).slice(0, 160));
     const small = await page.$$eval('input:not(.hp):not([type=checkbox]), button, .button', els => els.filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 40; }).map(e => (e.textContent || e.name || '').trim().slice(0, 20)));
     check(`[${vp.name}] ${p || 'home'} tap targets at least 40px tall`, small.length === 0, small.join(','));
-    await page.screenshot({ path: `shots/${vp.name}-${(p || 'home').replace('.html', '').replace('lessons/', 'lesson-')}.png`, fullPage: true });
+    await page.screenshot({ path: `shots/${vp.name}-${(p || 'home').replace('.html', '').replace('lessons/', 'lesson-').replace('guides/', 'guide-')}.png`, fullPage: true });
   }
   // every internal link resolves
   await page.goto(SITE, { waitUntil: 'networkidle' });
@@ -59,7 +59,7 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
   check(`[${vp.name}] practice lab not on site`, (await page.$('#practice')) === null && !(await page.innerText('body')).includes('scenarios explored'));
   // lessons
   const n = await page.$$eval('[data-lesson]', b => b.length);
-  check(`[${vp.name}] 6 lessons listed`, n === 6, `${n}`);
+  check(`[${vp.name}] ${LESSONS.length} lessons listed`, n === LESSONS.length, `${n}`);
   for (let i = 0; i < n; i++) {
     await page.click(`[data-lesson="${i}"]`);
     await page.waitForSelector('#content-dialog[open]');
@@ -71,7 +71,7 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     await page.waitForSelector('#content-dialog', { state: 'hidden' });
     check(`[${vp.name}] lesson ${i + 1} opens, quiz answers, completes`, t.length > 400 && fb);
   }
-  check(`[${vp.name}] progress shows 6 of 6`, (await page.innerText('#lesson-progress')).startsWith('6 of 6'));
+  check(`[${vp.name}] progress shows all complete`, (await page.innerText('#lesson-progress')).startsWith(`${LESSONS.length} of ${LESSONS.length}`));
   // calculator
   await page.fill('#pot-input', '100'); await page.fill('#bet-input', '50');
   check(`[${vp.name}] calculator 100/50 = 25%`, (await page.innerText('#equity-result')).replace(/\s/g, '') === '25%', await page.innerText('#equity-result'));
@@ -160,6 +160,25 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
   check(`[${vp.name}] lesson page has sign-up form`, (await page.$('form[data-signup="lesson-1"]')) !== null);
   const og = await page.request.get(SITE + 'og.png');
   check(`[${vp.name}] share image og.png served`, og.status() === 200 && (og.headers()['content-type'] || '').includes('png'));
+  // hand checker
+  await page.goto(SITE + 'hand-checker.html', { waitUntil: 'networkidle' });
+  const hc = await page.innerText('#checker-result');
+  check(`[${vp.name}] hand checker: example shows three queens beating a pair of kings`, /Three queens/.test(hc) && /Pair of kings/.test(hc) && /Player 2 wins: three of a kind beats one pair/.test(hc), hc.slice(0, 200));
+  await page.selectOption('#p2a', '14-0');
+  check(`[${vp.name}] hand checker: duplicate card flagged`, /chosen twice/.test(await page.innerText('#checker-result')));
+  await page.selectOption('#p1a', '14-1'); await page.selectOption('#p1b', '4-1'); await page.selectOption('#p2a', '11-0'); await page.selectOption('#p2b', '10-2');
+  for (const [s, v] of [['#b0', '9-1'], ['#b1', '8-1'], ['#b2', '7-3'], ['#b3', '2-1'], ['#b4', '13-0']]) await page.selectOption(s, v);
+  const hc2 = await page.innerText('#checker-result');
+  check(`[${vp.name}] hand checker: flush beats straight (same as the guide)`, /Player 1 wins: a flush beats a straight/.test(hc2), hc2.slice(0, 200));
+  await page.click('#deal-random');
+  check(`[${vp.name}] hand checker: random deal gives a result`, /wins|splits/.test(await page.innerText('#checker-result')));
+  await page.screenshot({ path: `shots/${vp.name}-checker-result.png`, fullPage: true });
+  // guide quiz
+  await page.goto(SITE + 'guides/rule-of-2-and-4.html');
+  await page.click('.static-quiz [data-answer="1"]');
+  check(`[${vp.name}] guide quiz gives feedback`, /That’s right/.test(await page.innerText('.static-quiz .quiz-feedback')));
+  await page.goto(SITE);
+  check(`[${vp.name}] home links to guides`, (await page.$$('a[href="guides.html"]')).length > 0 && (await page.$$('a.guide-card')).length >= 5);
   check(`[${vp.name}] no console errors`, errors.length === 0, errors.join(' | ').slice(0, 300));
   await ctx.close();
 }
