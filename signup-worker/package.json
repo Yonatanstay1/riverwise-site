@@ -1,0 +1,1 @@
+{"name":"sopavo-signup","private":true,"type":"module","scripts":{"build":"vite build"},"devDependencies":{"@cloudflare/vite-plugin":"^2.0.0-rc.0","cf":"^1.0.0-rc.9","vite":"^8.4.1"}}
