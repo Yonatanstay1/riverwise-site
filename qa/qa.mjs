@@ -100,40 +100,38 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
   await page.click('.static-quiz [data-answer] >> nth=0');
   check(`[${vp.name}] lesson page quiz gives feedback`, await page.isVisible('.static-quiz .quiz-feedback'));
   check(`[${vp.name}] lesson page has next link`, (await page.$('.lesson-pager a.next')) !== null);
-  // email sign-up (FormSubmit mocked: no real email sent by QA)
-  let posted = null, mode = 'ok';
-  await ctx.route('https://formsubmit.co/**', async route => { posted = JSON.parse(route.request().postData() || '{}');
-    await route.fulfill(mode === 'ok' ? { status: 200, contentType: 'application/json', body: '{"success":"true"}' } : { status: 500, contentType: 'application/json', body: '{"success":"false"}' }); });
+  // email sign-up: opens the visitor's email app (mailto). QA captures the link instead of opening anything.
+  await ctx.addInitScript(() => { window.__mail = []; window.__openMail = u => window.__mail.push(u); });
+  const lastMail = async () => { const m = await page.evaluate(() => window.__mail.slice(-1)[0] || null); if (!m) return null;
+    const u = new URL(m); return { to: decodeURIComponent(u.pathname), subject: u.searchParams.get('subject'), body: u.searchParams.get('body') }; };
   await page.goto(SITE, { waitUntil: 'networkidle' });
   const f = 'form[data-signup="home"]', st = `${f} .signup-status`;
   await page.click(`${f} button[type=submit]`);
-  check(`[${vp.name}] sign-up: empty email rejected`, /valid email/.test(await page.innerText(st)) && posted === null);
+  check(`[${vp.name}] sign-up: empty email rejected`, /valid email/.test(await page.innerText(st)) && !(await lastMail()));
   await page.fill(`${f} input[name=email]`, 'not-an-email'); await page.click(`${f} button[type=submit]`);
-  check(`[${vp.name}] sign-up: bad email rejected`, /valid email/.test(await page.innerText(st)) && posted === null);
+  check(`[${vp.name}] sign-up: bad email rejected`, /valid email/.test(await page.innerText(st)) && !(await lastMail()));
   await page.fill(`${f} input[name=email]`, 'qa.test@example.com'); await page.click(`${f} button[type=submit]`);
-  check(`[${vp.name}] sign-up: 18+ required`, /18 or over/.test(await page.innerText(st)) && posted === null);
+  check(`[${vp.name}] sign-up: 18+ required`, /18 or over/.test(await page.innerText(st)) && !(await lastMail()));
   await page.check(`${f} input[name=adult]`); await page.click(`${f} button[type=submit]`);
-  check(`[${vp.name}] sign-up: consent required`, /tick the box/.test(await page.innerText(st)) && posted === null);
-  await page.check(`${f} input[name=consent]`); mode = 'fail'; await page.click(`${f} button[type=submit]`);
-  await page.waitForFunction(s => /didn’t go through/.test(document.querySelector(s)?.textContent || ''), st);
-  check(`[${vp.name}] sign-up: server error shown, button re-enabled`, !(await page.isDisabled(`${f} button[type=submit]`)));
-  for (let k = errors.length - 1; k >= 0; k--) if (/status of 500/.test(errors[k])) errors.splice(k, 1); // our own simulated failure
-  mode = 'ok'; posted = null; await page.click(`${f} button[type=submit]`);
+  check(`[${vp.name}] sign-up: consent required`, /tick the box/.test(await page.innerText(st)) && !(await lastMail()));
+  await page.check(`${f} input[name=consent]`); await page.click(`${f} button[type=submit]`);
   await page.waitForSelector('#signup .signup-done');
-  check(`[${vp.name}] sign-up: success sends email + 18+ + consent + source`, posted && posted.email === 'qa.test@example.com' && posted.confirmed_18_plus === 'yes' && posted.email_consent === 'yes' && posted.source === 'home', JSON.stringify(posted).slice(0, 200));
-  check(`[${vp.name}] sign-up: consent wording + unsubscribe info + educational list recorded`, posted && posted.list === 'lesson-updates' && /unsubscribe at any time/.test(posted.consent_text || '') && /unsubscribe\.html/.test(posted._autoresponse || '') && !/888|bonus code|casino/i.test(JSON.stringify(posted)), JSON.stringify(posted).slice(0, 300));
+  const sm = await lastMail();
+  check(`[${vp.name}] sign-up: email to our inbox with address + 18+ + consent + source`, sm && sm.to === 'yonatanzlit@stayinnovation.com' && /sign me up/i.test(sm.subject) && /qa\.test@example\.com/.test(sm.body) && /18 or over/.test(sm.body) && /\(home\)/.test(sm.body), JSON.stringify(sm).slice(0, 300));
+  check(`[${vp.name}] sign-up: consent wording + unsubscribe info, nothing promotional`, sm && /unsubscribe at any time/.test(sm.body) && /unsubscribe\.html/.test(sm.body) && !/888|bonus code|casino/i.test(sm.body), JSON.stringify(sm).slice(0, 300));
+  check(`[${vp.name}] sign-up: tells visitor to press send + fallback link`, /press send/i.test(await page.innerText('#signup .signup-done')) && (await page.getAttribute('#signup .signup-done a.mailto-link', 'href') || '').startsWith('mailto:yonatanzlit@stayinnovation.com'));
   await page.locator('#signup').screenshot({ path: `shots/${vp.name}-signup-done.png` });
-  // unsubscribe flow (mocked FormSubmit, test address)
+  // unsubscribe flow (mailto captured, test address)
   await page.click('#signup .signup-done a[href*="unsubscribe"]'); await page.waitForURL(/unsubscribe\.html/);
-  const uf = 'form[data-unsubscribe]', ust = `${uf} .signup-status`; posted = null;
+  const uf = 'form[data-unsubscribe]', ust = `${uf} .signup-status`;
   await page.fill(`${uf} input[name=email]`, 'nope'); await page.click(`${uf} button[type=submit]`);
-  check(`[${vp.name}] unsubscribe: bad email rejected`, /valid email/.test(await page.innerText(ust)) && posted === null);
+  check(`[${vp.name}] unsubscribe: bad email rejected`, /valid email/.test(await page.innerText(ust)) && !(await lastMail()));
   await page.fill(`${uf} input[name=email]`, 'qa.test@example.com'); await page.click(`${uf} button[type=submit]`);
   await page.waitForSelector(`${uf}.done .signup-done`);
-  check(`[${vp.name}] unsubscribe: request sent with test address`, posted && posted.request === 'unsubscribe' && posted.email === 'qa.test@example.com' && /UNSUBSCRIBE/.test(posted._subject), JSON.stringify(posted).slice(0, 200));
+  const um = await lastMail();
+  check(`[${vp.name}] unsubscribe: request email with test address`, um && /UNSUBSCRIBE/.test(um.subject) && /qa\.test@example\.com/.test(um.body), JSON.stringify(um).slice(0, 200));
   check(`[${vp.name}] unsubscribe: confirmation shown`, /within two working days/.test(await page.innerText(uf)));
   await page.screenshot({ path: `shots/${vp.name}-unsubscribe-done.png`, fullPage: true });
-  await ctx.unroute('https://formsubmit.co/**');
   // cheat sheet without sign-up: fresh logged-out context, count any form-service calls
   const ctx2 = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: vp.mobile, acceptDownloads: true });
   await ctx2.route("https://static.cloudflareinsights.com/**", r => r.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
